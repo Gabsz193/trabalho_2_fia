@@ -1,0 +1,20 @@
+digraph BayesianNetwork {
+  rankdir=TB;
+  node [shape=ellipse, style=filled, fillcolor="#EEF4FF", color="#2B5B84", fontname="Helvetica", fontsize=11];
+  edge [color="#333333", arrowsize=0.8];
+
+  Str [label="Str\n(Condição da rua)"];
+  Flw [label="Flw\n(Volante desgastado)"];
+  B   [label="B\n(Lâmpada ok)"];
+  K   [label="K\n(Cabo ok)"];
+  R   [label="R\n(Dínamo deslizante)", fillcolor="#FFF7E6", color="#B26B00"];
+  V   [label="V\n(Dínamo mostra tensão)", fillcolor="#FFF7E6", color="#B26B00"];
+  Li  [label="Li\n(Luz ligada)", fillcolor="#E8F8EC", color="#1E7E34"];
+
+  Str -> R;
+  Flw -> R;
+  R   -> V;
+  V   -> Li;
+  B   -> Li;
+  K   -> Li;
+}

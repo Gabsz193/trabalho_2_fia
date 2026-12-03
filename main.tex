@@ -1,0 +1,192 @@
+\documentclass[12pt]{article}
+
+% Evita erro de fontes Times ausentes (texlive-fonts-recommended) mantendo o layout SBC
+\makeatletter
+\@namedef{ver@times.sty}{2020/03/25}
+\makeatother
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage{amsmath,amssymb}
+\usepackage[utf8]{inputenc}
+
+\sloppy
+
+\title{Raciocínio Probabilístico: Rede Bayesiana para Diagnóstico de Farol de Bicicleta}
+
+\author{Luiz Gabriel Antunes Sena\inst{1}}
+
+\address{Instituto de Computação -- Universidade Federal do Amazonas (UFAM)\\
+  Manaus -- AM -- Brasil
+  \email{luiz.sena@icomp.ufam.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\section{Enunciado e Variáveis do Problema}
+
+Um sistema de diagnóstico deve ser feito para um farol de bicicleta movido a dínamo
+usando uma rede bayesiana. As variáveis na Tabela~\ref{tab:variaveis} são fornecidas.
+
+\begin{table}[ht]
+\centering
+\caption{Variáveis do sistema de diagnóstico do farol de bicicleta.}
+\label{tab:variaveis}
+\small
+\begin{tabular}{|c|p{6.8cm}|l|}
+\hline
+\textbf{Variável} & \textbf{Significado} & \textbf{Valores} \\ \hline
+$Li$  & Luz ligada (\textit{Light is on}) & $t / f$ \\
+$Str$ & Condição da rua (\textit{Street condition}) & \texttt{dry}, \texttt{wet}, \texttt{snow\_covered} \\
+$Flw$ & Volante do dínamo desgastado (\textit{Dynamo flywheel worn out}) & $t / f$ \\
+$R$   & Dínamo deslizante (\textit{Dynamo sliding}) & $t / f$ \\
+$V$   & Dínamo mostra a tensão / voltagem (\textit{Dynamo shows voltage}) & $t / f$ \\
+$B$   & Lâmpada ok (\textit{Light bulb ok}) & $t / f$ \\
+$K$   & Cabo ok (\textit{Cable ok}) & $t / f$ \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Restrições, Independências e CPT Fornecida}
+
+As seguintes variáveis são independentes aos pares: $Str, Flw, B, K$. Além disso:
+$(R, B)$, $(R, K)$, $(V, B)$ e $(V, K)$ são independentes, e as seguintes equações são válidas:
+\[
+P(Li \mid V, R) = P(Li \mid V), \qquad
+P(V \mid R, Str) = P(V \mid R), \qquad
+P(V \mid R, Flw) = P(V \mid R).
+\]
+
+A Tabela~\ref{tab:li_fornecida} apresenta a tabela de probabilidade condicional fornecida para $Li$.
+
+\begin{table}[ht]
+\centering
+\caption{CPT fornecida para $P(Li = t \mid V, B, K)$.}
+\label{tab:li_fornecida}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$V$ & $B$ & $K$ & $P(Li)$ \\ \hline
+$t$ & $t$ & $t$ & $0{,}99$ \\
+$t$ & $t$ & $f$ & $0{,}01$ \\
+$t$ & $f$ & $t$ & $0{,}01$ \\
+$t$ & $f$ & $f$ & $0{,}001$ \\
+$f$ & $t$ & $t$ & $0{,}3$ \\
+$f$ & $t$ & $f$ & $0{,}005$ \\
+$f$ & $f$ & $t$ & $0{,}005$ \\
+$f$ & $f$ & $f$ & $0$ \\ \hline
+\end{tabular}
+\end{table}
+
+\section{1ª Questão -- Respostas}
+
+\noindent\textbf{(a) Desenhe a rede bayesiana de causalidade entre as variáveis $Str, Flw, R, V, B, K$ e $Li$.}\\[4pt]
+\noindent\textbf{R:} A partir das relações causais do domínio físico e das independências fornecidas:
+\begin{itemize}
+    \item $Str, Flw, B, K$ são causas raiz independentes entre si (sem pais no grafo).
+    \item $Str \to R$ e $Flw \to R$: a condição da rua e o desgaste do volante causam o deslizamento do dínamo.
+    \item $R \to V$: o deslizamento do dínamo determina a geração de tensão. Como $P(V \mid R, Str) = P(V \mid R)$ e $P(V \mid R, Flw) = P(V \mid R)$, não existem arestas diretas de $Str$ ou $Flw$ para $V$.
+    \item $V \to Li$, $B \to Li$ e $K \to Li$: como $P(Li \mid V, R) = P(Li \mid V)$ e a CPT fornecida de $Li$ depende apenas de $(V, B, K)$, tem-se $\text{Pais}(Li) = \{V, B, K\}$.
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.55\textwidth]{network.png}
+    \caption{Rede Bayesiana causal entre as variáveis $Str, Flw, R, V, B, K$ e $Li$.}
+    \label{fig:dag}
+\end{figure}
+
+\noindent\textbf{(b) Insira todos os CPTs faltantes no gráfico (tabela de probabilidades condicionais).}\\[4pt]
+\noindent\textbf{R:} Como a CPT de $P(Li \mid V, B, K)$ já foi fornecida, faltam exatamente 6 CPTs:
+\begin{itemize}
+    \item Distribuições a priori das variáveis raiz: $P(Str)$, $P(Flw)$, $P(B)$ e $P(K)$.
+    \item Distribuições condicionais dos nós internos: $P(R \mid Str, Flw)$ e $P(V \mid R)$.
+\end{itemize}
+Essas tabelas estão especificadas integralmente nas Tabelas~\ref{tab:priors} e \ref{tab:cpts} (em conjunto com a resposta do item \textit{c}).
+
+\noindent\textbf{(c) Insira livremente valores plausíveis para as probabilidades.}\\[4pt]
+\noindent\textbf{R:} Os valores plausíveis escolhidos para as 6 CPTs faltantes são apresentados nas Tabelas~\ref{tab:priors} e \ref{tab:cpts}.
+
+\begin{table}[ht]
+\centering
+\caption{Distribuições a priori das variáveis raiz $Str, Flw, B, K$.}
+\label{tab:priors}
+\begin{tabular}{|l|c|}
+\hline
+$Str$ & $P(Str)$ \\ \hline
+\texttt{dry} & $0{,}60$ \\
+\texttt{wet} & $0{,}30$ \\
+\texttt{snow\_covered} & $0{,}10$ \\ \hline
+\end{tabular}
+\hspace{1cm}
+\begin{tabular}{|l|c|c|}
+\hline
+Variável & $P(X = t)$ & $P(X = f)$ \\ \hline
+$Flw$ & $0{,}10$ & $0{,}90$ \\
+$B$   & $0{,}95$ & $0{,}05$ \\
+$K$   & $0{,}95$ & $0{,}05$ \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{CPTs condicionais $P(R \mid Str, Flw)$ e $P(V \mid R)$.}
+\label{tab:cpts}
+\begin{tabular}{|l|l|c|c|}
+\hline
+$Str$ & $Flw$ & $P(R = t \mid Str, Flw)$ & $P(R = f \mid Str, Flw)$ \\ \hline
+\texttt{dry} & $f$ & $0{,}02$ & $0{,}98$ \\
+\texttt{dry} & $t$ & $0{,}20$ & $0{,}80$ \\
+\texttt{wet} & $f$ & $0{,}15$ & $0{,}85$ \\
+\texttt{wet} & $t$ & $0{,}50$ & $0{,}50$ \\
+\texttt{snow\_covered} & $f$ & $0{,}40$ & $0{,}60$ \\
+\texttt{snow\_covered} & $t$ & $0{,}85$ & $0{,}15$ \\ \hline
+\end{tabular}
+\hspace{0.6cm}
+\begin{tabular}{|l|c|c|}
+\hline
+$R$ & $P(V = t \mid R)$ & $P(V = f \mid R)$ \\ \hline
+$t$ & $0{,}10$ & $0{,}90$ \\
+$f$ & $0{,}98$ & $0{,}02$ \\ \hline
+\end{tabular}
+\end{table}
+
+\noindent\textbf{(d) Mostre que a rede não contém uma aresta $(Str, Li)$.}\\[4pt]
+\noindent\textbf{R:}
+\begin{enumerate}
+    \item Pelo enunciado, $P(Li \mid V, R) = P(Li \mid V)$ e a CPT de $Li$ é especificada exclusivamente em função de $(V, B, K)$, o que implica $\text{Pais}(Li) = \{V, B, K\}$ e, portanto, $Str \notin \text{Pais}(Li)$.
+    \item Adicionalmente, $P(V \mid R, Str) = P(V \mid R)$ estabelece que $Str$ afeta $V$ somente de forma indireta por meio de $R$ ($Str \to R \to V$).
+    \item Na cadeia causal $Str \to R \to V \to Li$, a condição da rua ($Str$) não possui mecanismo físico direto sobre o acendimento do farol ($Li$) além de provocar o deslizamento do dínamo ($R$) e alterar a tensão ($V$). Pela propriedade de Markov causal, condicionado em $\{V, B, K\}$, $Li$ é independente de todos os seus não-descendentes ($Str, Flw, R$). Logo, a rede não contém a aresta $(Str, Li)$.
+\end{enumerate}
+
+\noindent\textbf{(e) Calcule $P(V \mid Str = \text{snow\_covered})$.}\\[4pt]
+\noindent\textbf{R:} Como $Str$ e $Flw$ são causas raiz independentes ($P(Flw \mid Str) = P(Flw)$) e $P(V \mid R, Str, Flw) = P(V \mid R)$, aplicamos a lei da probabilidade total marginalizando sobre $Flw$ e $R$:
+
+\begin{align*}
+P(R = t \mid Str = \text{snow\_covered})
+&= \sum_{flw \in \{t, f\}} P(R = t \mid Str = \text{snow\_covered}, Flw = flw) \\
+&\qquad\qquad \cdot P(Flw = flw) \\
+&= 0{,}85 \cdot 0{,}10 + 0{,}40 \cdot 0{,}90 = 0{,}085 + 0{,}360 = 0{,}445.
+\end{align*}
+
+Logo, $P(R = f \mid Str = \text{snow\_covered}) = 1 - 0{,}445 = 0{,}555$.
+
+Em seguida, marginalizando sobre $R$:
+
+\begin{align*}
+P(V = t \mid Str = \text{snow\_covered})
+&= P(V = t \mid R = t)\,P(R = t \mid Str = \text{snow\_covered}) \\
+&\quad + P(V = t \mid R = f)\,P(R = f \mid Str = \text{snow\_covered}) \\
+&= 0{,}10 \cdot 0{,}445 + 0{,}98 \cdot 0{,}555 \\
+&= 0{,}0445 + 0{,}5439 = 0{,}5884 \quad (58{,}84\%).
+\end{align*}
+
+Portanto:
+\[
+P(V \mid Str = \text{snow\_covered}) =
+\begin{cases}
+P(V = t \mid Str = \text{snow\_covered}) = 0{,}5884, \\
+P(V = f \mid Str = \text{snow\_covered}) = 0{,}4116.
+\end{cases}
+\]
+
+\end{document}
